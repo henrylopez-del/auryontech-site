@@ -1,591 +1,280 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AuryOnTech · Automatización de Procesos</title>
-<meta name="description" content="Diseño e implementación de flujos de automatización con Make y Google. 14 días a producción. Desde 300 EUR.">
-<link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@800,700,600&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-:root {
-  --ink:    #07090F;
-  --ink-2:  #0C0F1A;
-  --ink-3:  #111522;
-  --dawn:   #C46030;
-  --dawn-l: #D88050;
-  --dawn-ll:#ECA878;
-  --snow:   #EEF4F8;
-  --bone:   #EDE4D8;
-  --warm:   #9A8E80;
-  --bsub:   rgba(255,255,255,.07);
-  --border: rgba(196,96,48,.2);
-}
-
-*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
-html { scroll-behavior:smooth; }
-
-body {
-  font-family:'DM Sans',sans-serif;
-  background:var(--ink); color:var(--bone);
-  cursor:none; overflow:hidden;
-}
-
-/* grain */
-body::after {
-  content:''; position:fixed; inset:0; pointer-events:none; z-index:9999;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");
-  opacity:.45;
-}
-
-/* cursor */
-#cr  { position:fixed; width:8px; height:8px; background:var(--dawn); border-radius:50%; pointer-events:none; z-index:99999; transform:translate(-50%,-50%); transition:width .15s,height .15s; }
-#crr { position:fixed; width:26px; height:26px; border:1px solid var(--dawn); border-radius:50%; pointer-events:none; z-index:99998; transform:translate(-50%,-50%); opacity:.4; transition:width .2s,height .2s; }
-
-/* nav */
-nav {
-  position:fixed; top:0; left:0; right:0; z-index:1000;
-  padding:0 6vw; height:60px;
-  display:flex; align-items:center; justify-content:space-between;
-}
-.nav-logo { display:flex; align-items:center; gap:9px; font-family:'Cabinet Grotesk',sans-serif; font-weight:700; font-size:16px; letter-spacing:-.3px; }
-.nav-logo img { width:28px; height:28px; object-fit:contain; }
-.nav-logo em { color:var(--dawn); font-style:normal; }
-.nav-right { display:flex; align-items:center; gap:20px; }
-.nav-link { font-size:13px; color:rgba(238,244,248,.5); transition:color .2s; }
-.nav-link:hover { color:var(--snow); }
-.nav-wa {
-  display:flex; align-items:center; gap:7px;
-  padding:8px 18px; background:var(--dawn); border-radius:100px;
-  font-family:'Cabinet Grotesk',sans-serif; font-weight:700; font-size:13px; color:#fff;
-  transition:background .2s;
-}
-.nav-wa:hover { background:var(--dawn-l); }
-
-/* scroll container */
-#slides {
-  height:100vh;
-  overflow-y:scroll;
-  scroll-snap-type:y mandatory;
-  scroll-behavior:smooth;
-  -webkit-overflow-scrolling:touch;
-}
-#slides::-webkit-scrollbar { display:none; }
-
-/* slide base */
-.slide {
-  height:100vh; min-height:100vh;
-  scroll-snap-align:start;
-  display:flex; align-items:center;
-  padding:80px 6vw 60px;
-  position:relative; overflow:hidden;
-}
-
-.s-inner {
-  width:100%; max-width:900px; margin:0 auto;
-  opacity:0; transform:translateY(40px);
-  transition:opacity .7s ease, transform .7s ease;
-}
-.slide.active .s-inner { opacity:1; transform:none; }
-
-.slide-num {
-  position:absolute; bottom:32px; right:6vw;
-  font-family:'DM Mono',monospace; font-size:11px; letter-spacing:.1em;
-  color:rgba(238,244,248,.2);
-}
-
-/* nav dots */
-#dots {
-  position:fixed; right:28px; top:50%; transform:translateY(-50%);
-  display:flex; flex-direction:column; gap:10px; z-index:500;
-}
-.dot {
-  width:6px; height:6px; border-radius:50%;
-  background:rgba(238,244,248,.2);
-  cursor:pointer; transition:background .3s, transform .3s;
-}
-.dot.on { background:var(--dawn); transform:scale(1.4); }
-
-/* ── SLIDE 0: HERO ── */
-.s0 {
-  background:
-    radial-gradient(ellipse 80% 60% at 20% 10%,rgba(196,96,48,.18) 0%,transparent 55%),
-    radial-gradient(ellipse 60% 50% at 80% 30%,rgba(58,100,148,.15) 0%,transparent 55%),
-    linear-gradient(175deg,#120A04 0%,#0A0E1C 40%,#07090F 100%);
-}
-.s0-grid {
-  position:absolute; inset:0;
-  background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
-  background-size:60px 60px;
-  mask-image:radial-gradient(ellipse 80% 70% at 30% 50%,black 30%,transparent 100%);
-  pointer-events:none;
-}
-
-/* MEJORA 1: eyebrow pill con puente de cursos */
-.eyebrow {
-  display:inline-flex; align-items:center; gap:7px;
-  padding:5px 13px; border:1px solid var(--border); border-radius:100px;
-  font-family:'DM Mono',monospace; font-size:10px; letter-spacing:.12em; color:var(--dawn-ll);
-  margin-bottom:32px;
-}
-.eyebrow .pulse { width:6px; height:6px; border-radius:50%; background:var(--dawn); animation:pulse 2s infinite; }
-@keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(196,96,48,.5)} 50%{box-shadow:0 0 0 5px rgba(196,96,48,0)} }
-
-/* MEJORA 2: headline del fundador */
-.hero-h1 {
-  font-family:'Cabinet Grotesk',sans-serif;
-  font-size:clamp(2.8rem,5vw,5rem);
-  font-weight:800; line-height:1.02; letter-spacing:-.04em;
-  color:var(--snow); margin-bottom:20px; max-width:720px;
-}
-.hero-h1 em { color:var(--dawn-l); font-style:normal; }
-
-.hero-sub {
-  font-size:1rem; color:var(--warm); line-height:1.75; opacity:.75;
-  max-width:480px; margin-bottom:36px; font-weight:300;
-}
-
-.hero-ctas { display:flex; gap:12px; flex-wrap:wrap; }
-
-.btn-dawn {
-  display:inline-flex; align-items:center; gap:8px;
-  padding:12px 24px; background:var(--dawn); border-radius:100px;
-  font-family:'Cabinet Grotesk',sans-serif; font-weight:700; font-size:14px; color:#fff;
-  transition:background .2s,transform .15s;
-}
-.btn-dawn:hover { background:var(--dawn-l); transform:translateY(-1px); }
-.btn-ghost {
-  display:inline-flex; align-items:center; gap:8px;
-  padding:12px 24px; border:1px solid rgba(255,255,255,.12); border-radius:100px;
-  font-family:'Cabinet Grotesk',sans-serif; font-weight:600; font-size:14px; color:rgba(238,244,248,.7);
-  transition:border-color .2s,color .2s;
-}
-.btn-ghost:hover { border-color:var(--dawn); color:#fff; }
-
-.hero-metrics {
-  display:flex; gap:40px; margin-top:44px;
-  padding-top:28px; border-top:1px solid var(--bsub);
-}
-.hm-n { font-family:'Cabinet Grotesk',sans-serif; font-size:1.8rem; font-weight:800; letter-spacing:-.03em; color:var(--dawn-l); }
-.hm-l { font-size:.73rem; color:rgba(238,244,248,.35); margin-top:2px; line-height:1.4; }
-
-/* ── SLIDE 1: PROBLEMA ── */
-.s1 { background:radial-gradient(ellipse 80% 60% at 80% 20%,rgba(58,100,148,.12) 0%,transparent 60%),radial-gradient(ellipse 60% 50% at 10% 80%,rgba(196,96,48,.1) 0%,transparent 55%),linear-gradient(180deg,var(--ink) 0%,var(--ink-2) 100%); }
-
-.sec-tag {
-  font-family:'DM Mono',monospace; font-size:10px; letter-spacing:.14em;
-  color:var(--dawn); text-transform:uppercase; margin-bottom:16px;
-}
-.sec-h {
-  font-family:'Cabinet Grotesk',sans-serif;
-  font-size:clamp(2rem,3.5vw,3.2rem); font-weight:800;
-  letter-spacing:-.03em; line-height:1.1;
-  max-width:640px; margin-bottom:14px;
-}
-.sec-h em { color:var(--dawn-l); font-style:normal; }
-.sec-sub { font-size:.94rem; color:var(--warm); line-height:1.75; max-width:520px; margin-bottom:52px; font-weight:300; }
-
-.fugas { display:flex; flex-direction:column; }
-.fuga-row {
-  display:grid; grid-template-columns:160px 1fr;
-  align-items:center; gap:32px;
-  padding:20px 0; border-top:1px solid var(--bsub);
-  transition:border-color .2s;
-}
-.fuga-row:hover { border-top-color:rgba(196,96,48,.35); }
-.fuga-n {
-  font-family:'Cabinet Grotesk',sans-serif;
-  font-size:clamp(3rem,5vw,4.5rem); font-weight:800;
-  letter-spacing:-3px; line-height:1; color:var(--dawn);
-}
-.fuga-n em { font-style:normal; font-size:.55em; color:var(--dawn-ll); }
-.fuga-tag { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:.1em; color:var(--dawn); margin-bottom:6px; }
-.fuga-txt { font-size:.9rem; font-weight:600; letter-spacing:-.01em; color:var(--snow); line-height:1.3; }
-
-/* ── SLIDE 2: PIEZAS ── */
-.s2 { background:radial-gradient(ellipse 60% 50% at 30% 50%,rgba(196,96,48,.07) 0%,transparent 60%),var(--ink-3); }
-
-.piezas {
-  display:grid; grid-template-columns:repeat(4,1fr);
-  gap:1px; background:var(--bsub);
-  border:1px solid var(--bsub); border-radius:14px; overflow:hidden;
-}
-.pieza {
-  background:var(--ink-2); padding:24px 20px;
-  transition:background .2s;
-}
-.pieza:hover { background:var(--ink-3); }
-.pieza-n { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:.1em; color:var(--dawn); margin-bottom:10px; }
-.pieza h3 { font-size:.9rem; font-weight:700; letter-spacing:-.02em; margin-bottom:6px; }
-.pieza p { font-size:.78rem; color:var(--warm); line-height:1.55; }
-
-/* ── SLIDE 3: CASOS ── */
-.s3 { background:radial-gradient(ellipse 70% 50% at 70% 80%,rgba(58,100,148,.1) 0%,transparent 55%),var(--ink-2); }
-
-.casos { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
-.caso {
-  padding:28px; border:1px solid var(--bsub); border-radius:12px;
-  background:var(--ink-3); transition:border-color .2s;
-}
-.caso:hover { border-color:rgba(196,96,48,.3); }
-.caso-sector { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:.1em; color:var(--dawn); margin-bottom:10px; text-transform:uppercase; }
-.caso h3 { font-size:1rem; font-weight:700; letter-spacing:-.02em; margin-bottom:12px; line-height:1.3; font-style:italic; color:rgba(238,244,248,.85); }
-.caso-desc { font-size:.82rem; color:var(--warm); line-height:1.65; margin-bottom:16px; }
-.caso-stats { display:flex; gap:24px; padding-top:16px; border-top:1px solid var(--bsub); }
-.cs-n { font-family:'Cabinet Grotesk',sans-serif; font-size:1.8rem; font-weight:800; letter-spacing:-.03em; color:var(--snow); }
-.cs-n em { color:var(--dawn); font-style:normal; }
-.cs-l { font-size:.72rem; color:rgba(238,244,248,.35); line-height:1.4; }
-.caso-nda { font-family:'DM Mono',monospace; font-size:.7rem; color:rgba(238,244,248,.2); margin-top:12px; }
-
-/* ── SLIDE 4: PRICING ── */
-.s4 { background:radial-gradient(ellipse 70% 50% at 30% 70%,rgba(196,96,48,.07) 0%,transparent 55%),var(--ink-3); }
-
-.planes { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
-.plan {
-  padding:28px 24px; border:1px solid var(--bsub); border-radius:12px;
-  background:var(--ink-2); display:flex; flex-direction:column;
-  transition:border-color .2s;
-}
-.plan:hover { border-color:rgba(196,96,48,.25); }
-.plan.featured { border-color:var(--dawn); background:rgba(196,96,48,.04); }
-.plan-badge { font-family:'DM Mono',monospace; font-size:9px; letter-spacing:.12em; color:var(--dawn); background:rgba(196,96,48,.1); border:1px solid var(--border); padding:3px 9px; border-radius:4px; display:inline-block; margin-bottom:14px; }
-.plan-name { font-size:1.1rem; font-weight:700; letter-spacing:-.02em; margin-bottom:6px; }
-.plan-price { font-family:'Cabinet Grotesk',sans-serif; font-size:2.4rem; font-weight:800; letter-spacing:-.03em; line-height:1; margin-bottom:3px; }
-.plan-price em { color:var(--dawn); font-style:normal; font-size:1rem; }
-.plan-period { font-size:.7rem; color:rgba(238,244,248,.28); margin-bottom:18px; font-family:'DM Mono',monospace; }
-.plan hr { border:none; border-top:1px solid var(--bsub); margin-bottom:16px; }
-.plan ul { list-style:none; display:flex; flex-direction:column; gap:8px; flex:1; }
-.plan li { font-size:.8rem; color:rgba(238,244,248,.5); display:flex; gap:7px; }
-.plan li::before { content:'→'; color:var(--dawn); flex-shrink:0; }
-/* MEJORA 3: garantía con número en featured */
-.plan.featured .plan-guarantee {
-  margin-top:14px; padding:10px 12px;
-  border:1px solid rgba(196,96,48,.3); border-radius:8px;
-  font-family:'DM Mono',monospace; font-size:.72rem; color:var(--dawn-ll);
-  line-height:1.5;
-}
-.plan-cta {
-  margin-top:20px; display:block; text-align:center; padding:10px;
-  border:1px solid rgba(255,255,255,.1); border-radius:100px;
-  font-family:'Cabinet Grotesk',sans-serif; font-weight:700; font-size:13px;
-  transition:background .2s,border-color .2s,color .2s;
-}
-.plan-cta:hover { background:var(--dawn); border-color:var(--dawn); color:#fff; }
-.plan.featured .plan-cta { background:var(--dawn); border-color:var(--dawn); color:#fff; }
-
-/* ── SLIDE 5: CTA FINAL ── */
-.s5 {
-  background:
-    radial-gradient(ellipse 70% 60% at 20% 30%,rgba(196,96,48,.12) 0%,transparent 60%),
-    radial-gradient(ellipse 50% 50% at 80% 70%,rgba(58,100,148,.1) 0%,transparent 55%),
-    var(--ink-3);
-  justify-content:center; align-items:center; text-align:center;
-}
-.s5 .s-inner { max-width:600px; }
-.cta-h {
-  font-family:'Cabinet Grotesk',sans-serif;
-  font-size:clamp(2rem,3.5vw,3.2rem); font-weight:800;
-  letter-spacing:-.03em; line-height:1.08;
-  margin-bottom:16px;
-}
-.cta-h em { color:var(--dawn-l); font-style:normal; }
-.cta-sub { font-size:.94rem; color:var(--warm); line-height:1.75; max-width:440px; margin:0 auto 36px; font-weight:300; }
-.cta-btns { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; }
-.cta-note { margin-top:16px; font-size:.75rem; color:rgba(238,244,248,.22); font-family:'DM Mono',monospace; }
-
-/* strip */
-.strip-mini {
-  position:absolute; bottom:0; left:0; right:0;
-  overflow:hidden; height:36px; display:flex; align-items:center;
-  border-top:1px solid var(--bsub);
-}
-.strip-track { display:flex; width:max-content; animation:marquee 28s linear infinite; }
-@keyframes marquee { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
-.strip-item {
-  display:flex; align-items:center; gap:8px; padding:0 28px;
-  font-family:'DM Mono',monospace; font-size:10px; letter-spacing:.1em;
-  color:rgba(238,244,248,.2); white-space:nowrap;
-}
-.strip-item span { color:var(--dawn); }
-.sdot { width:3px; height:3px; background:var(--dawn); border-radius:50%; opacity:.4; }
-
-@media(max-width:900px) {
-  .piezas { grid-template-columns:repeat(2,1fr); }
-  .casos  { grid-template-columns:1fr; }
-  .planes { grid-template-columns:1fr; }
-  .hero-metrics { gap:24px; }
-  .nav-link { display:none; }
-  .fuga-row { grid-template-columns:120px 1fr; }
-}
-</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aury · Captación medible para marcas que escalan con datos</title>
+<meta name="description" content="Construimos la infraestructura que convierte tráfico en clientes medibles. Anuncios, landing, CRM, atribución cerrada.">
+<link rel="preconnect" href="https://rsms.me/">
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+<link rel="stylesheet" href="styles.css">
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+<script src="app.js" defer></script>
 </head>
 <body>
-<div id="cr"></div>
-<div id="crr"></div>
 
-<nav>
-  <a href="https://auryontech.com" class="nav-logo">
-    <img decoding="async" src="https://auryontech.com/wp-content/uploads/2026/03/Aury-Art-Computadora-1-2.png" alt="Aury">
-    <span>Aury<em>On</em>Tech</span>
-  </a>
-  <div class="nav-right">
-    <a href="#" class="nav-link" onclick="goTo(1);return false;">El problema</a>
-    <a href="#" class="nav-link" onclick="goTo(2);return false;">Qué hacemos</a>
-    <a href="#" class="nav-link" onclick="goTo(4);return false;">Precios</a>
-    <a href="https://wa.me/34684790538?text=Hola%2C%20quiero%20automatizar%20mi%20negocio" class="nav-wa" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 11a19.79 19.79 0 01-3.07-8.67A2 2 0 012 .18h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 14.92z"/></svg>
-      WhatsApp
-    </a>
+<nav class="nav">
+  <a class="nav__logo" href="index.html">aury<span>.</span></a>
+  <div class="nav__links">
+    <a href="capacidades.html">Capacidades</a>
+    <a href="casos.html">Casos</a>
+    <a href="ia.html">IA</a>
+    <a href="sobre.html">Sobre</a>
   </div>
+  <a class="nav__cta" href="contacto.html">Hablar con nosotros</a>
 </nav>
 
-<div id="dots"></div>
+<header class="hero">
+  <div class="hero__backdrop">
+    <div class="hero__grid"></div>
+    <div class="hero__orb hero__orb--a"></div>
+    <div class="hero__orb hero__orb--b"></div>
+    <div class="hero__orb hero__orb--c"></div>
+  </div>
+  <div class="hero__eyebrow">Captación medible · Madrid</div>
+  <h1 class="hero__title">Mide. Conecta. <em class="encase">Convierte.</em> Repite.</h1>
+  <p class="hero__sub">Construimos la infraestructura que conecta tus anuncios con tu CRM y devuelve la compra real al algoritmo. Tu inversión deja de aprender de clicks y empieza a aprender de compradores.</p>
+  <div class="hero__scroll">Sigue bajando</div>
+</header>
 
-<div id="slides">
+<section>
+  <div class="wrap">
+    <div class="section__eyebrow">Tres movimientos</div>
+    <h2 class="section__title">Un sistema, tres movimientos que se refuerzan entre sí.</h2>
+    <p class="section__lead">No vendemos campañas sueltas ni dashboards bonitos. Operamos el bucle completo entre el primer impacto publicitario y el cobro en tu cuenta. Cada movimiento alimenta al siguiente.</p>
 
-  <!-- 0 · HERO -->
-  <div class="slide s0" data-i="0">
-    <div class="s0-grid"></div>
-    <div class="s-inner">
-      <!-- MEJORA 1: puente del funnel de cursos -->
-      <div class="eyebrow"><span class="pulse"></span>YA HICISTE EL CURSO · AHORA LO HACEMOS NOSOTROS</div>
-      <!-- MEJORA 2: headline del fundador -->
-      <h1 class="hero-h1">No es magia.<br>Es tiempo que <em>recuperas.</em></h1>
-      <p class="hero-sub">Diseñamos e instalamos los flujos que eliminan el trabajo repetitivo. Make + Google. 14 días a producción. Devolución íntegra si no entregamos.</p>
-      <div class="hero-ctas">
-        <a href="https://wa.me/34684790538?text=Hola%2C%20quiero%20automatizar%20mi%20negocio" class="btn-dawn" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 11a19.79 19.79 0 01-3.07-8.67A2 2 0 012 .18h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 14.92z"/></svg>
-          Hablar por WhatsApp
-        </a>
-        <a href="https://calendly.com/clg1802/auditoria" class="btn-ghost" target="_blank" rel="noopener">Auditoría gratuita →</a>
+    <div class="pillars">
+      <div class="pillar">
+        <div class="pillar__num">01 — Mide</div>
+        <h3 class="pillar__title">Sin huecos en iOS, sin adivinar.</h3>
+        <p class="pillar__body">Pixel del navegador combinado con eventos server-side, cookies de primera parte y Advanced Matching. Recuperamos la atribución que el setup estándar pierde en silencio.</p>
+        <p class="pillar__metric">Recuperación típica del 20% al 40% en conversiones iOS.</p>
       </div>
-      <div class="hero-metrics">
-        <div><div class="hm-n">+40h</div><div class="hm-l">recuperadas<br>al mes</div></div>
-        <div><div class="hm-n">14d</div><div class="hm-l">de diagnóstico a<br>flujo en producción</div></div>
-        <div><div class="hm-n">60d</div><div class="hm-l">devolución íntegra<br>si no entregamos</div></div>
+      <div class="pillar">
+        <div class="pillar__num">02 — Conecta</div>
+        <h3 class="pillar__title">El bucle que cierra con la venta.</h3>
+        <p class="pillar__body">Cada lead recibe un identificador propio al hacer click y viaja contigo hasta el pago. Cuando se cobra, la compra real se devuelve a Meta y a Google con el monto exacto.</p>
+        <p class="pillar__metric">Match Quality por encima de 7 como estándar de entrega.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar__num">03 — Convierte</div>
+        <h3 class="pillar__title">Algoritmos que aprenden de compradores.</h3>
+        <p class="pillar__body">Meta y Google reciben señales reales de quién compra, no señales débiles de quién hace click. La optimización deja de premiar al curioso y empieza a premiar al cliente.</p>
+        <p class="pillar__metric">Coste por adquisición a la baja entre 10% y 25% en 60 días.</p>
       </div>
     </div>
-    <div class="slide-num">01 / 06</div>
   </div>
+</section>
 
-  <!-- 1 · PROBLEMA -->
-  <div class="slide s1" data-i="1">
-    <div class="s-inner">
-      <!-- MEJORA 3: número real de su homepage -->
-      <div class="sec-tag">★ +40 HORAS AL MES · TRABAJO QUE YA TIENE RESPUESTA AUTOMÁTICA</div>
-      <h2 class="sec-h">Tu negocio pierde<br>tiempo <em>todos los días.</em></h2>
-      <div class="fugas">
-        <div class="fuga-row">
-          <span class="fuga-n">−40<em>%</em></span>
-          <div><div class="fuga-tag">★ SEGUIMIENTO MANUAL</div><div class="fuga-txt">Confirmaciones, recordatorios y respuestas que sigues haciendo a mano.</div></div>
-        </div>
-        <div class="fuga-row">
-          <span class="fuga-n">−35<em>%</em></span>
-          <div><div class="fuga-tag">★ REGISTRO DISPERSO</div><div class="fuga-txt">Datos de clientes en WhatsApp, papel y memoria sin sistema.</div></div>
-        </div>
-        <div class="fuga-row">
-          <span class="fuga-n">−25<em>%</em></span>
-          <div><div class="fuga-tag">★ REPORTES INEXISTENTES</div><div class="fuga-txt">Sin visibilidad hasta que alguien se sienta a revisarlo manualmente.</div></div>
-        </div>
-        <div class="fuga-row">
-          <span class="fuga-n">−30<em>%</em></span>
-          <div><div class="fuga-tag">★ LEADS SIN PROCESO</div><div class="fuga-txt">Formularios que se pierden antes de que alguien responda.</div></div>
-        </div>
-      </div>
-    </div>
-    <div class="slide-num">02 / 06</div>
+<section class="logos">
+  <div class="logos__inner">
+    <div class="logos__label">Marcas que ya operan con el bucle cerrado <span class="placeholder-mark">REAL-ASSET-TODO · pedir SVG a clientes</span></div>
+    <div class="logos__item-v2"><span class="logo-mono">SJ</span><span>Sarahi Jaramillo</span></div>
+    <div class="logos__item-v2"><span class="logo-mono">EX</span><span>Exentia</span></div>
+    <div class="logos__item-v2"><span class="logo-mono">AQ</span><span>Arqalum</span></div>
+    <div class="logos__item-v2"><span class="logo-mono">CM</span><span>CRECMOV</span></div>
+    <div class="logos__item-v2"><span class="logo-mono">TVS</span><span>TVS Group</span></div>
   </div>
+</section>
 
-  <!-- 2 · PIEZAS -->
-  <div class="slide s2" data-i="2">
-    <div class="s-inner">
-      <div class="sec-tag">★ SIETE PIEZAS · UNA ARQUITECTURA</div>
-      <h2 class="sec-h">Lo que construimos<br>en cada <em>implementación.</em></h2>
-      <div class="piezas">
-        <div class="pieza"><div class="pieza-n">PIEZA 01</div><h3>Diagnóstico</h3><p>Mapa de tu operación, fugas cuantificadas y hoja de ruta priorizada.</p></div>
-        <div class="pieza"><div class="pieza-n">PIEZA 02</div><h3>CRM en Sheets</h3><p>Mini CRM con etapas, historial de cliente y actualización automática.</p></div>
-        <div class="pieza"><div class="pieza-n">PIEZA 03</div><h3>Flujos de captación</h3><p>Formulario → Sheets → bienvenida automática. Cero leads perdidos.</p></div>
-        <div class="pieza"><div class="pieza-n">PIEZA 04</div><h3>Gestión de citas</h3><p>Confirmación + recordatorio + reagendamiento con Google Calendar.</p></div>
-        <div class="pieza"><div class="pieza-n">PIEZA 05</div><h3>Secuencias de email</h3><p>Correos automáticos post-cita, post-compra y de recuperación.</p></div>
-        <div class="pieza"><div class="pieza-n">PIEZA 06</div><h3>Reporte semanal</h3><p>Métricas en tu bandeja cada lunes. Sin abrir ninguna hoja de cálculo.</p></div>
-        <div class="pieza"><div class="pieza-n">PIEZA 07</div><h3>Documentación</h3><p>Manual de operación, grabación explicativa y 30 días de soporte.</p></div>
-        <div class="pieza" style="background:rgba(196,96,48,.05);border-left:2px solid var(--dawn);">
-          <div class="pieza-n">★ SIEMPRE</div>
-          <h3>Si dejamos de trabajar juntos</h3>
-          <p>Los flujos siguen corriendo solos. Sin nosotros. Sin suscripción.</p>
-        </div>
-      </div>
-    </div>
-    <div class="slide-num">03 / 06</div>
-  </div>
-
-  <!-- 3 · CASOS -->
-  <div class="slide s3" data-i="3">
-    <div class="s-inner">
-      <div class="sec-tag">★ DEPLOYMENTS EN PRODUCCIÓN</div>
-      <h2 class="sec-h">Casos <em>verificables.</em></h2>
-      <p class="sec-sub">Negocios reales. Resultados medibles. Sin capturas inventadas.</p>
-      <div class="casos">
-        <div class="caso">
-          <div class="caso-sector">CASO 01 · SALÓN DE BELLEZA · MADRID</div>
-          <h3>«De agenda en papel a sistema que confirma, recuerda y registra solo.»</h3>
-          <p class="caso-desc">Confirmaciones manuales, citas perdidas por olvido, cero historial de cliente. Post-implementación: formulario → Calendar → confirmación automática → recordatorio 24h → registro en Sheets.</p>
-          <div class="caso-stats">
-            <div><div class="cs-n"><em>0</em></div><div class="cs-l">confirmaciones manuales<br>desde el día 1</div></div>
-            <div><div class="cs-n">6<em>h</em></div><div class="cs-l">recuperadas<br>por semana</div></div>
-            <div><div class="cs-n">14<em>d</em></div><div class="cs-l">a flujos en<br>producción</div></div>
+<section>
+  <div class="wrap">
+    <div class="section__eyebrow">Caso destacado</div>
+    <h2 class="section__title">Cuando el algoritmo deja de aprender de clicks.</h2>
+    <div class="case-feature">
+      <div>
+        <div class="case-feature__metric">+38%</div>
+        <div class="case-feature__label">Conversiones recuperadas en 60 días</div>
+        <div style="margin-top: var(--space-3);">
+          <div class="mockup">
+            <div class="mockup__chrome"><span></span><span></span><span></span></div>
+            <div class="mockup__row">
+              <div class="mockup__card">
+                <div class="mockup__card-label">Match Quality</div>
+                <div class="mockup__card-value">8.4</div>
+                <div class="mockup__card-delta">+3.1 vs. baseline</div>
+              </div>
+              <div class="mockup__card">
+                <div class="mockup__card-label">CPA</div>
+                <div class="mockup__card-value">€42</div>
+                <div class="mockup__card-delta">−24% en 60d</div>
+              </div>
+              <div class="mockup__card">
+                <div class="mockup__card-label">ROAS</div>
+                <div class="mockup__card-value">4.2x</div>
+                <div class="mockup__card-delta">+38% recovery</div>
+              </div>
+            </div>
+            <div class="mockup__chart">
+              <svg viewBox="0 0 400 120" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="g1" x1="0" x2="0" y1="0" y2="1">
+                    <stop offset="0%" stop-color="#FF6B00" stop-opacity="0.55"/>
+                    <stop offset="100%" stop-color="#FF6B00" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <path d="M0,95 L40,88 L80,82 L120,70 L160,72 L200,55 L240,48 L280,38 L320,28 L360,20 L400,12 L400,120 L0,120 Z" fill="url(#g1)"/>
+                <path d="M0,95 L40,88 L80,82 L120,70 L160,72 L200,55 L240,48 L280,38 L320,28 L360,20 L400,12" stroke="#FF6B00" stroke-width="2" fill="none"/>
+                <path d="M0,108 L40,108 L80,105 L120,102 L160,100 L200,95 L240,92 L280,88 L320,85 L360,82 L400,80" stroke="#00D5FF" stroke-width="1.5" stroke-dasharray="3 3" fill="none" opacity="0.6"/>
+              </svg>
+            </div>
           </div>
-          <div class="caso-nda">★ Nombre disponible en la primera llamada.</div>
-        </div>
-        <div class="caso">
-          <div class="caso-sector">CASO 02 · CONSULTORÍA · ESPAÑA</div>
-          <h3>«6 meses con leads que nadie procesaba a tiempo. Reconstrucción en una semana.»</h3>
-          <p class="caso-desc">Formulario sin integración, respuestas con días de retraso. Post-implementación: formulario → notificación inmediata → bienvenida automática → secuencia 3 correos → CRM Sheets.</p>
-          <div class="caso-stats">
-            <div><div class="cs-n"><em>&lt;</em>5<em>m</em></div><div class="cs-l">respuesta a<br>cada nuevo lead</div></div>
-            <div><div class="cs-n">3</div><div class="cs-l">correos automáticos<br>por contacto</div></div>
-            <div><div class="cs-n">7<em>d</em></div><div class="cs-l">a sistema<br>operativo</div></div>
-          </div>
-          <div class="caso-nda">★ Nombre disponible en la primera llamada.</div>
+          <div style="font-size: 0.78rem; color: var(--muted); margin-top: 0.6rem; text-align: center;">Dashboard simulado · <span class="placeholder-mark" style="margin: 0;">REAL-ASSET-TODO · screenshot real cliente</span></div>
         </div>
       </div>
-    </div>
-    <div class="slide-num">04 / 06</div>
-  </div>
-
-  <!-- 4 · PRICING -->
-  <div class="slide s4" data-i="4">
-    <div class="s-inner">
-      <div class="sec-tag">★ TARIFA FIJA · SIN % SOBRE NADA</div>
-      <h2 class="sec-h">Precios <em>públicos.</em></h2>
-      <p class="sec-sub">Sin setup fee. Sin contrato anual. Sin letra pequeña.</p>
-      <div class="planes">
-        <div class="plan">
-          <span class="plan-badge">★ SPRINT</span>
-          <div class="plan-name">Un flujo</div>
-          <div class="plan-price">300<em> EUR</em></div>
-          <div class="plan-period">entrega única · pago al cerrar</div>
-          <hr>
-          <ul>
-            <li>Un proceso crítico automatizado</li>
-            <li>Diagnóstico previo incluido</li>
-            <li>Entrega en 48–72 horas</li>
-            <li>30 días de soporte</li>
-          </ul>
-          <a href="https://wa.me/34684790538?text=Hola%2C%20me%20interesa%20el%20Sprint" class="plan-cta" target="_blank" rel="noopener">Hablar por WhatsApp</a>
-        </div>
-        <div class="plan featured">
-          <span class="plan-badge">★ SISTEMA COMPLETO</span>
-          <div class="plan-name">Operación entera</div>
-          <div class="plan-price">600<em> EUR/mes</em></div>
-          <div class="plan-period">2 meses por adelantado · sin permanencia</div>
-          <hr>
-          <ul>
-            <li>Las 7 piezas implementadas</li>
-            <li>CRM + captación + citas + reportes</li>
-            <li>Flujos en producción en 14 días</li>
-            <li>Si dejamos de trabajar, los flujos siguen solos</li>
-          </ul>
-          <!-- MEJORA: garantía con número exacto -->
-          <div class="plan-guarantee">★ Si en 60 días los flujos no corren solos, te devolvemos €1,200. Completos.</div>
-          <a href="https://wa.me/34684790538?text=Hola%2C%20me%20interesa%20el%20Sistema%20Completo" class="plan-cta" target="_blank" rel="noopener">Hablar por WhatsApp</a>
-        </div>
-        <div class="plan">
-          <span class="plan-badge">★ AUDITORÍA</span>
-          <div class="plan-name">Diagnóstico</div>
-          <div class="plan-price">Gratis</div>
-          <div class="plan-period">45 min · videollamada · sin compromiso</div>
-          <hr>
-          <ul>
-            <li>Revisión de tu operación actual</li>
-            <li>Fugas cuantificadas en horas</li>
-            <li>Hoja de ruta priorizada</li>
-            <li>Sin obligación de contratar</li>
-          </ul>
-          <a href="https://calendly.com/clg1802/auditoria" class="plan-cta" target="_blank" rel="noopener">Agendar ahora</a>
-        </div>
-      </div>
-    </div>
-    <div class="slide-num">05 / 06</div>
-  </div>
-
-  <!-- 5 · CTA FINAL -->
-  <div class="slide s5" data-i="5">
-    <div class="s-inner">
-      <div class="sec-tag" style="text-align:center;">★ RESPUESTA EN MENOS DE 1 HORA</div>
-      <h2 class="cta-h">¿Cuántas horas llevas<br>haciendo lo que podría<br>hacer un <em>flujo?</em></h2>
-      <p class="cta-sub">La auditoría es gratuita. En 45 minutos te digo exactamente qué automatizar primero y cuánto tiempo recuperarías.</p>
-      <div class="cta-btns">
-        <a href="https://wa.me/34684790538?text=Hola%2C%20quiero%20automatizar%20mi%20negocio" class="btn-dawn" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 11a19.79 19.79 0 01-3.07-8.67A2 2 0 012 .18h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 14.92z"/></svg>
-          Escribir por WhatsApp
-        </a>
-        <a href="https://calendly.com/clg1802/auditoria" class="btn-ghost" target="_blank" rel="noopener">Agendar auditoría gratuita →</a>
-      </div>
-      <p class="cta-note">Sin compromiso · Sin formulario de 10 campos · Sin esperar 3 días</p>
-      <p style="margin-top:32px;font-size:.72rem;color:rgba(238,244,248,.18);">© 2026 AuryOnTech — Automation &amp; Growth Partner</p>
-    </div>
-
-    <div class="strip-mini">
-      <div class="strip-track">
-        <div class="strip-item"><span>Make</span> · Automatización <div class="sdot"></div></div>
-        <div class="strip-item"><span>Google Sheets</span> · CRM sin coste <div class="sdot"></div></div>
-        <div class="strip-item"><span>Gmail</span> · Secuencias automáticas <div class="sdot"></div></div>
-        <div class="strip-item"><span>Google Calendar</span> · Citas sin intervención <div class="sdot"></div></div>
-        <div class="strip-item"><span>Brevo</span> · Email marketing <div class="sdot"></div></div>
-        <div class="strip-item"><span>n8n</span> · Flujos avanzados <div class="sdot"></div></div>
-        <div class="strip-item"><span>Make</span> · Automatización <div class="sdot"></div></div>
-        <div class="strip-item"><span>Google Sheets</span> · CRM sin coste <div class="sdot"></div></div>
-        <div class="strip-item"><span>Gmail</span> · Secuencias automáticas <div class="sdot"></div></div>
-        <div class="strip-item"><span>Google Calendar</span> · Citas sin intervención <div class="sdot"></div></div>
-        <div class="strip-item"><span>Brevo</span> · Email marketing <div class="sdot"></div></div>
-        <div class="strip-item"><span>n8n</span> · Flujos avanzados <div class="sdot"></div></div>
+      <div class="case-feature__copy">
+        <h3>El pixel veía a tres de cada diez compradores. Hoy ve a nueve.</h3>
+        <p>Una marca de servicios estaba pagando dos veces por cada lead porque iOS bloqueaba al pixel. Instalamos el bucle cerrado en 18 días: server-side, identidad propia, devolución de compras al cobrar. Meta y Google empezaron a optimizar con datos reales.</p>
+        <a href="casos.html">Leer el caso completo</a>
       </div>
     </div>
   </div>
+</section>
 
-</div>
+<section>
+  <div class="wrap">
+    <div class="section__eyebrow">Capacidades</div>
+    <h2 class="section__title">Todo lo que necesitas para captar, medir y vender.</h2>
+    <div class="cap-grid">
+      <div class="cap">
+        <img class="cap__tile" alt="" src="assets/tile-target.webp" loading="lazy">
+        <div class="cap__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
+        </div>
+        <h4>Infraestructura de medición</h4>
+        <p>Server-side, primera parte, cumplimiento europeo.</p>
+        <ul><li>Pixel + CAPI</li><li>1st-party cookie</li><li>Advanced Matching</li></ul>
+      </div>
+      <div class="cap">
+        <img class="cap__tile" alt="" src="assets/tile-target.webp" loading="lazy">
+        <div class="cap__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 12a3 3 0 0 1 3-3h4a3 3 0 0 1 0 6h-2"/><path d="M15 12a3 3 0 0 1-3 3H8a3 3 0 0 1 0-6h2"/></svg>
+        </div>
+        <h4>Atribución cerrada</h4>
+        <p>Del click al cobro, sin huecos entre canales.</p>
+        <ul><li>Lead ref único</li><li>Enhanced Conversions</li><li>Customer Match</li></ul>
+      </div>
+      <div class="cap">
+        <img class="cap__tile" alt="" src="assets/tile-target.webp" loading="lazy">
+        <div class="cap__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-8"/><path d="M22 20V14"/></svg>
+        </div>
+        <h4>Operación de medios</h4>
+        <p>Google Ads y Meta Ads gestionados con foco en venta.</p>
+        <ul><li>Search y Performance Max</li><li>Audiencias con datos propios</li><li>Reportes semanales</li></ul>
+      </div>
+      <div class="cap">
+        <img class="cap__tile" alt="" src="assets/tile-target.webp" loading="lazy">
+        <div class="cap__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/><path d="M8 15h4"/></svg>
+        </div>
+        <h4>CRM productivo</h4>
+        <p>GoHighLevel configurado para tu pipeline real.</p>
+        <ul><li>27 campos canónicos</li><li>9 etapas de pipeline</li><li>5 flujos base</li></ul>
+      </div>
+      <div class="cap">
+        <img class="cap__tile" alt="" src="assets/tile-target.webp" loading="lazy">
+        <div class="cap__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 17l5-5 4 4 8-9"/><path d="M21 7v6h-6"/></svg>
+        </div>
+        <h4>Analítica accionable</h4>
+        <p>Dashboards que se leen en treinta segundos y se actúa en cinco minutos.</p>
+        <ul><li>GA4 con eventos limpios</li><li>Microsoft Clarity</li><li>Vistas SQL crudas</li></ul>
+      </div>
+      <div class="cap">
+        <img class="cap__tile" alt="" src="assets/tile-target.webp" loading="lazy">
+        <div class="cap__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.9 5.8 21.3l2.4-7.4L2 9.4h7.6z"/></svg>
+        </div>
+        <h4>Activos creativos con datos</h4>
+        <p>Producción desbloqueable a los 60 días con señales de venta verificadas.</p>
+        <ul><li>Pruebas por hipótesis</li><li>Variantes por audiencia</li><li>Iteración semanal</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
 
-<script>
-const cr=document.getElementById('cr'),crr=document.getElementById('crr');
-let mx=innerWidth/2,my=innerHeight/2,rx=mx,ry=my;
-document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
-document.addEventListener('mousedown',()=>document.body.classList.add('click'));
-document.addEventListener('mouseup',()=>document.body.classList.remove('click'));
-(function loop(){rx+=(mx-rx)*.18;ry+=(my-ry)*.18;cr.style.left=mx+'px';cr.style.top=my+'px';crr.style.left=rx+'px';crr.style.top=ry+'px';requestAnimationFrame(loop);})();
+<section>
+  <div class="wrap">
+    <div class="section__eyebrow">En voz de quien lo opera</div>
+    <h2 class="section__title">Lo que dicen los equipos que ya cerraron el bucle.</h2>
+    <div class="row">
+      <div class="testimonial">
+        <p class="testimonial__quote">"En cuarenta días Meta empezó a traerme clientes que pagaban, no curiosos. La diferencia se vio en mi cuenta, no en un dashboard."</p>
+        <div class="testimonial__author">
+          <div class="testimonial__avatar">SJ</div>
+          <div class="testimonial__meta"><strong>Sarahi Jaramillo</strong><br>Clínica estética · Cancún <span class="placeholder-mark" style="margin: 0; margin-left: 0.5rem;">REAL-ASSET-TODO · foto + quote firmada</span></div>
+        </div>
+      </div>
+      <div class="testimonial">
+        <p class="testimonial__quote">"Dejamos de discutir qué canal funcionaba. La reconciliación mensual cerró la conversación con datos crudos."</p>
+        <div class="testimonial__author">
+          <div class="testimonial__avatar">EX</div>
+          <div class="testimonial__meta"><strong>Equipo Exentia</strong><br>E-commerce · Madrid <span class="placeholder-mark" style="margin: 0; margin-left: 0.5rem;">REAL-ASSET-TODO · foto + quote firmada</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 
-const slides=document.querySelectorAll('.slide');
-const dotsEl=document.getElementById('dots');
-const container=document.getElementById('slides');
-let current=0;
+<section class="warm-band">
+  <div class="wrap">
+    <div class="warm-band__eyebrow">El estándar 2026</div>
+    <h2 class="warm-band__title">El embudo no se mide en clicks. Se mide en cobros.</h2>
+    <p class="warm-band__sub">Cada euro que invertiste este mes deja un rastro. Saber qué anuncio trajo qué venta no es un dashboard, es una decisión operativa que cambia mañana lo que aprueba tu CFO.</p>
+  </div>
+</section>
 
-slides.forEach((_,i)=>{
-  const d=document.createElement('div');
-  d.className='dot'+(i===0?' on':'');
-  d.onclick=()=>goTo(i);
-  dotsEl.appendChild(d);
-});
+<section class="manifest">
+  Mide. Conecta. <span>Convierte.</span> Repite.
+</section>
 
-function goTo(i){
-  container.scrollTo({top:i*window.innerHeight,behavior:'smooth'});
-}
-window.goTo=goTo;
+<section class="cta-block">
+  <div class="wrap">
+    <h2>Si tu inversión en anuncios todavía aprende de clicks, estás pagando el doble por cada cliente.</h2>
+    <a class="btn" href="contacto.html">Auditoría gratuita en 48 horas</a>
+  </div>
+</section>
 
-function update(){
-  const i=Math.round(container.scrollTop/window.innerHeight);
-  if(i===current) return;
-  current=i;
-  document.querySelectorAll('.dot').forEach((d,j)=>d.classList.toggle('on',j===i));
-  slides.forEach((s,j)=>{ if(j===i) s.classList.add('active'); });
-}
+<footer>
+  <div class="footer__watermark">aury.</div>
+  <div class="footer__inner">
+    <div>
+      <div class="footer__manifesto">Construimos sistemas de captación <span>medibles</span>.</div>
+      <p style="color:var(--muted); font-size:0.9rem;">Aury, infraestructura de captación para marcas que escalan con datos. Madrid.</p>
+    </div>
+    <div>
+      <h5>Producto</h5>
+      <ul>
+        <li><a href="capacidades.html">Capacidades</a></li>
+        <li><a href="ia.html">IA</a></li>
+        <li><a href="casos.html">Casos</a></li>
+      </ul>
+    </div>
+    <div>
+      <h5>Compañía</h5>
+      <ul>
+        <li><a href="sobre.html">Sobre Aury</a></li>
+        <li><a href="contacto.html">Contacto</a></li>
+        <li><a href="#">Blog</a></li>
+      </ul>
+    </div>
+    <div>
+      <h5>Legal</h5>
+      <ul>
+        <li><a href="#">Privacidad</a></li>
+        <li><a href="#">Cookies</a></li>
+        <li><a href="#">Aviso legal</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer__legal">
+    <span>© 2026 Aury · Calle de Velázquez, Madrid</span>
+    <span>Construido con datos, no con suerte.</span>
+  </div>
+</footer>
 
-slides[0].classList.add('active');
-container.addEventListener('scroll',update,{passive:true});
-
-const io=new IntersectionObserver(entries=>{
-  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('active');});
-},{threshold:.4,root:container});
-slides.forEach(s=>io.observe(s));
-</script>
 </body>
 </html>
