@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contacto · Aury</title>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+<link rel="stylesheet" href="styles.css">
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="nav__logo" href="index.html">aury<span>.</span></a>
+  <div class="nav__links">
+    <a href="capacidades.html">Capacidades</a>
+    <a href="casos.html">Casos</a>
+    <a href="ia.html">IA</a>
+    <a href="sobre.html">Sobre</a>
+  </div>
+  <a class="nav__cta" href="contacto.html">Hablar con nosotros</a>
+</nav>
+
+<header class="hero">
+  <div class="hero__backdrop">
+    <div class="hero__grid"></div>
+    <div class="hero__orb hero__orb--a"></div>
+    <div class="hero__orb hero__orb--b"></div>
+    <div class="hero__orb hero__orb--c"></div>
+  </div>
+  <div class="hero__eyebrow">Contacto</div>
+  <h1 class="hero__title">Cuéntanos en qué <em>punto</em> está tu sistema. Te contestamos en 48 horas hábiles.</h1>
+  <p class="hero__sub">Tres preguntas y un par de números. Suficiente para que tengas claro qué bloque te falta antes de la primera llamada.</p>
+</header>
+
+<section>
+  <div class="wrap row">
+    <div>
+      <div class="section__eyebrow">Formulario</div>
+      <h2 class="section__title">Auditoría gratuita.</h2>
+      <p class="section__lead">Sin demo de 45 minutos. Sin venta agresiva. Un PDF con tres cosas concretas que puedes corregir esta misma semana, vengas o no con nosotros.</p>
+
+      <form class="form" action="#" method="post">
+        <label for="nombre">Nombre</label>
+        <input id="nombre" name="nombre" type="text" required>
+
+        <label for="email">Email corporativo</label>
+        <input id="email" name="email" type="email" required>
+
+        <label for="empresa">Empresa</label>
+        <input id="empresa" name="empresa" type="text" required>
+
+        <label for="inversion">Inversión mensual aproximada en anuncios</label>
+        <select id="inversion" name="inversion" required>
+          <option value="">Selecciona un rango</option>
+          <option>Menos de 2.000 €</option>
+          <option>2.000 € a 10.000 €</option>
+          <option>10.000 € a 50.000 €</option>
+          <option>Más de 50.000 €</option>
+        </select>
+
+        <label for="contexto">¿Qué te tiene aquí?</label>
+        <textarea id="contexto" name="contexto" rows="5" required></textarea>
+
+        <button type="submit">Enviar y empezar la auditoría</button>
+      </form>
+    </div>
+
+    <div>
+      <div class="section__eyebrow">Otras vías</div>
+      <h2 class="section__title">Acceso directo.</h2>
+      <p class="section__lead">No escondemos al equipo detrás de un formulario. Si prefieres saltarte el form, aquí tienes los canales.</p>
+
+      <div class="cap-grid" style="grid-template-columns: 1fr;">
+        <div class="cap">
+          <h4>Email</h4>
+          <p>hola@aury.es</p>
+          <ul><li>Respuesta bajo 48 horas hábiles</li></ul>
+        </div>
+        <div class="cap">
+          <h4>WhatsApp Business</h4>
+          <p>+34 600 00 00 00</p>
+          <ul><li>De 9:00 a 18:00 hora Madrid</li></ul>
+        </div>
+        <div class="cap">
+          <h4>Oficina</h4>
+          <p>Calle de Velázquez, Madrid</p>
+          <ul><li>Visitas con cita previa</li></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="manifest">
+  Mide. Conecta. <span>Convierte.</span> Repite.
+</section>
+
+<footer>
+  <div class="footer__watermark">aury.</div>
+  <div class="footer__inner">
+    <div>
+      <div class="footer__manifesto">Construimos sistemas de captación <span>medibles</span>.</div>
+      <p style="color:var(--muted); font-size:0.9rem;">Aury, infraestructura de captación para marcas que escalan con datos. Madrid.</p>
+    </div>
+    <div><h5>Producto</h5><ul><li><a href="capacidades.html">Capacidades</a></li><li><a href="ia.html">IA</a></li><li><a href="casos.html">Casos</a></li></ul></div>
+    <div><h5>Compañía</h5><ul><li><a href="sobre.html">Sobre Aury</a></li><li><a href="contacto.html">Contacto</a></li><li><a href="#">Blog</a></li></ul></div>
+    <div><h5>Legal</h5><ul><li><a href="#">Privacidad</a></li><li><a href="#">Cookies</a></li><li><a href="#">Aviso legal</a></li></ul></div>
+  </div>
+  <div class="footer__legal">
+    <span>© 2026 Aury · Calle de Velázquez, Madrid</span>
+    <span>Construido con datos, no con suerte.</span>
+  </div>
+</footer>
+
+</body>
+</html>

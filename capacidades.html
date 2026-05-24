@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capacidades · Aury</title>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+<link rel="stylesheet" href="styles.css">
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="nav__logo" href="index.html">aury<span>.</span></a>
+  <div class="nav__links">
+    <a href="capacidades.html">Capacidades</a>
+    <a href="casos.html">Casos</a>
+    <a href="ia.html">IA</a>
+    <a href="sobre.html">Sobre</a>
+  </div>
+  <a class="nav__cta" href="contacto.html">Hablar con nosotros</a>
+</nav>
+
+<header class="hero">
+  <div class="hero__backdrop">
+    <div class="hero__grid"></div>
+    <div class="hero__orb hero__orb--a"></div>
+    <div class="hero__orb hero__orb--b"></div>
+    <div class="hero__orb hero__orb--c"></div>
+  </div>
+  <div class="hero__eyebrow">Capacidades</div>
+  <h1 class="hero__title">Una <em>caja de herramientas</em> que opera como un solo sistema.</h1>
+  <p class="hero__sub">Cada pieza está pensada para conectar con la siguiente. Puedes contratar el bucle completo o empezar por el bloque que más te urge cerrar.</p>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="section__eyebrow">Tres movimientos · Tres familias</div>
+    <h2 class="section__title">Capacidades organizadas por lo que producen, no por lo que cuestan.</h2>
+    <div class="pillars">
+      <div class="pillar">
+        <div class="pillar__num">A — Medición</div>
+        <h3 class="pillar__title">Ver lo que el setup estándar ya no ve.</h3>
+        <p class="pillar__body">Recuperamos la atribución que iOS, los bloqueadores y las cookies de tercera parte han ido borrando. La base sobre la que se apoya todo lo demás.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar__num">B — Atribución</div>
+        <h3 class="pillar__title">Conectar el click con el cobro real.</h3>
+        <p class="pillar__body">Cada lead recibe un identificador propio que viaja con él del anuncio al CRM al pago. Sabes qué campaña trajo qué euro.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar__num">C — Activación</div>
+        <h3 class="pillar__title">Devolver la venta al algoritmo.</h3>
+        <p class="pillar__body">Meta y Google reciben la compra real con el monto exacto. Las audiencias se construyen con compradores, no con curiosos.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="section__eyebrow">A · Medición</div>
+    <h2 class="section__title">La infraestructura que el browser ya no es capaz de sostener.</h2>
+    <div class="cap-grid">
+      <div class="cap">
+        <h4>Pixel + CAPI</h4>
+        <p>Doble vía de eventos hacia Meta. Si una falla, la otra entrega. Deduplicación por evento.</p>
+        <ul><li>Eventos completos del embudo</li><li>Match Quality objetivo &gt; 7</li><li>Lookup de PII desde el CRM</li></ul>
+      </div>
+      <div class="cap">
+        <h4>Cookie de primera parte</h4>
+        <p>Subdominio propio que respeta Safari. Recupera entre el 15% y el 35% de identidad iOS que cookies JavaScript pierden.</p>
+        <ul><li>Cloudflare Worker</li><li>Twelve-month lifetime</li><li>Sin JavaScript de tercera parte</li></ul>
+      </div>
+      <div class="cap">
+        <h4>Advanced Matching</h4>
+        <p>Email, teléfono, ciudad, código postal, país. Todo hasheado. Subimos el Match Quality hasta donde el algoritmo aprende.</p>
+        <ul><li>SHA-256 en origen</li><li>Cobertura E.164 telefónica</li><li>Auditoría mensual</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="section__eyebrow">B · Atribución</div>
+    <h2 class="section__title">Del primer click al cobro, una sola línea de vida.</h2>
+    <div class="cap-grid">
+      <div class="cap">
+        <h4>Lead ref único</h4>
+        <p>Identificador de ocho caracteres que el lead lleva consigo desde la landing hasta el pago.</p>
+        <ul><li>Persistente en localStorage</li><li>Viaja en wa.me</li><li>Visible en CRM</li></ul>
+      </div>
+      <div class="cap">
+        <h4>Enhanced Conversions</h4>
+        <p>Datos de cliente hasheados subidos a Google al momento del lead y al momento del pago.</p>
+        <ul><li>For Web y For Leads</li><li>Trigger por etapa de CRM</li><li>Reconciliación mensual</li></ul>
+      </div>
+      <div class="cap">
+        <h4>Customer Match</h4>
+        <p>Audiencias de Google construidas con tu lista de compradores reales. Lookalikes que funcionan.</p>
+        <ul><li>Upload automatizado</li><li>Segmentación por LTV</li><li>Renovación semanal</li></ul>
+      </div>
+      <div class="cap">
+        <h4>Subida de compras a Meta</h4>
+        <p>Cuando el CRM marca pago, Meta recibe Purchase con el monto exacto, la moneda y el order id.</p>
+        <ul><li>Webhook server-side</li><li>Deduplicación verificada</li><li>Reporte de match quality</li></ul>
+      </div>
+      <div class="cap">
+        <h4>Audiencias propias</h4>
+        <p>Custom Audiences creadas en Business Manager, alimentadas con tus datos, no con los del pixel.</p>
+        <ul><li>Lookalike 1% de compradores</li><li>Value-based de recurrentes</li><li>Exclusión de clientes activos</li></ul>
+      </div>
+      <div class="cap">
+        <h4>Reconciliación mensual</h4>
+        <p>Tabla cruzada entre lo que reporta Meta, lo que reporta Google y lo que cobró el cliente.</p>
+        <ul><li>SQL crudo</li><li>Discrepancia por canal</li><li>Acciones correctivas</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="section__eyebrow">C · Activación</div>
+    <h2 class="section__title">Operación de medios pensada para vender, no para llenar dashboards.</h2>
+    <div class="cap-grid">
+      <div class="cap">
+        <h4>Google Ads operado</h4>
+        <p>Búsqueda, Performance Max y Demand Gen gestionados con foco en cliente, no en CTR.</p>
+        <ul><li>Estructura por intención</li><li>Negativas semanales</li><li>Optimización por venta</li></ul>
+      </div>
+      <div class="cap">
+        <h4>Meta Ads operado</h4>
+        <p>Campañas optimizadas con eventos server-side y audiencias hechas con compradores.</p>
+        <ul><li>CBO y ABO según fase</li><li>Test de creativos por hipótesis</li><li>Iteración semanal</li></ul>
+      </div>
+      <div class="cap">
+        <h4>WhatsApp y SMS</h4>
+        <p>Canales de cierre conectados al mismo lead ref. Sin perder atribución en el último tramo.</p>
+        <ul><li>Click-to-WhatsApp con CTWA</li><li>Plantillas medidas</li><li>SLA de respuesta visible</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="manifest">
+  Mide. Conecta. <span>Convierte.</span> Repite.
+</section>
+
+<section class="cta-block">
+  <div class="wrap">
+    <h2>Dinos qué bloque ya tienes y qué bloque te falta. Te decimos en 48 horas qué pieza cierra el bucle.</h2>
+    <a class="btn" href="contacto.html">Auditoría gratuita</a>
+  </div>
+</section>
+
+<footer>
+  <div class="footer__watermark">aury.</div>
+  <div class="footer__inner">
+    <div>
+      <div class="footer__manifesto">Construimos sistemas de captación <span>medibles</span>.</div>
+      <p style="color:var(--muted); font-size:0.9rem;">Aury, infraestructura de captación para marcas que escalan con datos. Madrid.</p>
+    </div>
+    <div><h5>Producto</h5><ul><li><a href="capacidades.html">Capacidades</a></li><li><a href="ia.html">IA</a></li><li><a href="casos.html">Casos</a></li></ul></div>
+    <div><h5>Compañía</h5><ul><li><a href="sobre.html">Sobre Aury</a></li><li><a href="contacto.html">Contacto</a></li><li><a href="#">Blog</a></li></ul></div>
+    <div><h5>Legal</h5><ul><li><a href="#">Privacidad</a></li><li><a href="#">Cookies</a></li><li><a href="#">Aviso legal</a></li></ul></div>
+  </div>
+  <div class="footer__legal">
+    <span>© 2026 Aury · Calle de Velázquez, Madrid</span>
+    <span>Construido con datos, no con suerte.</span>
+  </div>
+</footer>
+
+</body>
+</html>
