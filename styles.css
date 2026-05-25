@@ -2,7 +2,7 @@
 
 :root {
   /* Paleta core Aury */
-  --orange: #FF6B00;
+  --orange: #C46030;
   --indigo: #312E81;
   --indigo-deep: #1A1840;
   --cream: #F8F3EC;
@@ -455,7 +455,7 @@ footer {
   border-radius: 8px;
   color: var(--orange);
   margin-bottom: var(--space-2);
-  background: rgba(255,107,0,0.04);
+  background: rgba(196, 96, 48,0.04);
 }
 .cap__icon svg { width: 22px; height: 22px; stroke-width: 1.6; }
 
@@ -499,7 +499,7 @@ footer {
 .mockup__chart {
   height: 120px;
   background:
-    linear-gradient(180deg, rgba(255,107,0,0.18) 0%, transparent 100%);
+    linear-gradient(180deg, rgba(196, 96, 48,0.18) 0%, transparent 100%);
   border-radius: 6px;
   position: relative;
   overflow: hidden;
@@ -551,7 +551,7 @@ footer { position: relative; overflow: hidden; }
   transform: translateX(-50%);
   font-size: clamp(8rem, 22vw, 20rem);
   font-weight: 900; letter-spacing: -0.06em;
-  color: rgba(255,107,0,0.025);
+  color: rgba(196, 96, 48,0.025);
   pointer-events: none; line-height: 1;
   white-space: nowrap;
 }
@@ -690,6 +690,6 @@ footer { position: relative; overflow: hidden; }
   font-size: 0.65rem; letter-spacing: 0.16em; text-transform: uppercase;
   padding: 0.2rem 0.5rem; border: 1px dashed var(--orange);
   color: var(--orange); border-radius: 3px; margin-bottom: 0.8rem;
-  background: rgba(255,107,0,0.05);
+  background: rgba(196, 96, 48,0.05);
 }
 
